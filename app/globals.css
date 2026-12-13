@@ -24,3 +24,130 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Retro login / desktop styles (TASK-173) */
+.welcome-screen {
+  min-height: 100vh;
+  background: #0000aa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
+  font-family: "Courier New", Courier, monospace;
+}
+
+.welcome-panel {
+  background: #c0c0c0;
+  border: 4px outset #ffffff;
+  box-shadow: 4px 4px 0 #000000;
+  padding: 24px;
+  max-width: 360px;
+  width: 100%;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.welcome-title {
+  color: #0000aa;
+  font-size: 28px;
+  margin: 0 0 20px;
+  letter-spacing: 2px;
+}
+
+.account-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  background: #c0c0c0;
+  border: 4px outset #ffffff;
+  padding: 16px 24px;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: bold;
+  color: #000000;
+  cursor: pointer;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.account-tile:hover {
+  background: #d4d4d4;
+}
+
+.account-tile:focus-visible {
+  outline: 3px solid #ff0000;
+  outline-offset: 2px;
+}
+
+.account-tile:active {
+  border-style: inset;
+}
+
+.account-icon {
+  position: relative;
+  width: 48px;
+  height: 48px;
+}
+
+.account-icon-head {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #0000aa;
+}
+
+.account-icon-shoulders {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 44px;
+  height: 22px;
+  border-radius: 22px 22px 0 0;
+  background: #0000aa;
+}
+
+.account-name {
+  color: #000000;
+}
+
+.desktop {
+  min-height: 100vh;
+  background: #008080;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px;
+  box-sizing: border-box;
+  font-family: "Courier New", Courier, monospace;
+}
+
+.desktop-heading {
+  background: #c0c0c0;
+  border: 4px outset #ffffff;
+  box-shadow: 4px 4px 0 #000000;
+  padding: 16px 48px;
+  margin: 0;
+  font-size: 24px;
+  letter-spacing: 2px;
+  color: #000000;
+}
+
+.desktop-heading:focus {
+  outline: 3px solid #ff0000;
+  outline-offset: 2px;
+}
+
+.desktop-note {
+  color: #ffffff;
+  font-size: 16px;
+  margin: 0;
+}
