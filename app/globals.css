@@ -151,3 +151,153 @@ body {
   font-size: 16px;
   margin: 0;
 }
+
+/* Sign-in flow surfaces: classic blue and teal with a raised taskbar. */
+.home-root {
+  min-height: 100vh;
+  background: #0a246a;
+}
+
+.status-region {
+  position: fixed;
+  z-index: 10;
+  top: 1rem;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #ffffff;
+  min-height: 1.5rem;
+}
+
+/* Shared full-height blue screen for the account and welcome states, so the
+   account control stays in place while the status changes. */
+.sign-in-screen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #0a246a;
+}
+
+.account-selection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 2.5rem 3rem;
+  background: #10878f;
+  border-radius: 0.75rem;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+.account-selection-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.demo-account-button {
+  padding: 0.75rem 2rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #0a246a;
+  background: #7fffd4;
+  border: 2px solid #ffffff;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.demo-account-button:hover:not(:disabled) {
+  background: #ffffff;
+}
+
+.demo-account-button:focus-visible {
+  outline: 3px solid #7fffd4;
+  outline-offset: 2px;
+}
+
+.demo-account-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.demo-desktop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.desktop-wallpaper {
+  flex: 1;
+  background: linear-gradient(160deg, #0a246a 0%, #10878f 100%);
+}
+
+@keyframes desktop-reveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.desktop-reveal {
+  animation: desktop-reveal 150ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desktop-reveal {
+    animation: none;
+  }
+}
+
+.demo-taskbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.75rem;
+  background: #0a246a;
+  border-top: 2px solid #7fffd4;
+  box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.start-button {
+  padding: 0.4rem 1.25rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0a246a;
+  background: #7fffd4;
+  border: 2px solid #ffffff;
+  border-radius: 0.375rem;
+  cursor: pointer;
+}
+
+.start-button:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.taskbar-account {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.start-panel {
+  position: fixed;
+  left: 0.75rem;
+  bottom: 3.5rem;
+  padding: 1rem 1.5rem;
+  background: #10878f;
+  border: 2px solid #7fffd4;
+  border-radius: 0.5rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.start-panel-account {
+  color: #ffffff;
+  font-weight: 600;
+}
