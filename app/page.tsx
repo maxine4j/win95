@@ -20,6 +20,32 @@ interface OpenWindow {
   appId: string;
 }
 
+/** One state model for every open window: launch order, activation
+ *  recency, and minimized status, all keyed by instanceId. */
+interface DesktopWindowState {
+  /** Launched instances in launch order; closed instances are removed. */
+  instances: OpenWindow[];
+  /** Activation recency by instanceId; the head is the most recently
+   *  activated instance. Closed instances are removed here too. */
+  activationOrder: number[];
+  /** instanceIds of minimized windows; they stay mounted but hidden. */
+  minimizedIds: number[];
+}
+
+/** A post-render keyboard focus request recorded when windows change. */
+interface FocusRequest {
+  /** "start" means the Start button; otherwise the target instanceId. */
+  target: "start" | number;
+  /** Monotonic token so repeated requests to one target still fire effects. */
+  token: number;
+}
+
+const EMPTY_DESKTOP_STATE: DesktopWindowState = {
+  instances: [],
+  activationOrder: [],
+  minimizedIds: [],
+};
+
 const DEMO_APPS: DemoApp[] = [
   {
     id: "about",
@@ -46,12 +72,14 @@ const DEMO_APPS: DemoApp[] = [
 export default function Home() {
   const [phase, setPhase] = useState<SignInPhase>("accountSelection");
   const [startPanelOpen, setStartPanelOpen] = useState(false);
-  const [openWindows, setOpenWindows] = useState<OpenWindow[]>([]);
+  const [desktopState, setDesktopState] =
+    useState<DesktopWindowState>(EMPTY_DESKTOP_STATE);
+  const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null);
   const signedInRef = useRef(false);
   const signInTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const startButtonRef = useRef<HTMLButtonElement>(null);
   const nextInstanceIdRef = useRef(0);
-  const pendingStartFocusRef = useRef(false);
+  const focusTokenRef = useRef(0);
 
   const handleSignIn = useCallback(() => {
     if (signedInRef.current) return;
@@ -77,24 +105,117 @@ export default function Home() {
     }
   }, [phase]);
 
+  // Record a keyboard focus request for a post-render handoff.
+  const requestFocus = useCallback((target: FocusRequest["target"]) => {
+    focusTokenRef.current += 1;
+    setFocusRequest({ target, token: focusTokenRef.current });
+  }, []);
+
+  // When the last visible window closes or minimizes, Start takes focus.
   useEffect(() => {
-    if (pendingStartFocusRef.current) {
-      pendingStartFocusRef.current = false;
+    if (focusRequest !== null && focusRequest.target === "start") {
       startButtonRef.current?.focus();
     }
-  }, [openWindows]);
+  }, [focusRequest]);
 
-  const launchApp = useCallback((appId: string) => {
-    nextInstanceIdRef.current += 1;
-    const instanceId = nextInstanceIdRef.current;
-    setOpenWindows((windows) => [...windows, { instanceId, appId }]);
-    setStartPanelOpen(false);
+  // The active window is the most recently activated non-minimized instance.
+  const minimizedIds = desktopState.minimizedIds;
+  const visibleRecency = desktopState.activationOrder.filter(
+    (instanceId) => !minimizedIds.includes(instanceId)
+  );
+  const activeInstanceId = visibleRecency.length > 0 ? visibleRecency[0] : null;
+  // Activation rank becomes each visible frame's stacking z-index; the most
+  // recently activated window paints above every other window.
+  const stackingByInstance = new Map(
+    visibleRecency.map((instanceId, index) => [
+      instanceId,
+      visibleRecency.length - index,
+    ])
+  );
+
+  const launchApp = useCallback(
+    (appId: string) => {
+      nextInstanceIdRef.current += 1;
+      const instanceId = nextInstanceIdRef.current;
+      setDesktopState((state) => ({
+        instances: [...state.instances, { instanceId, appId }],
+        activationOrder: [instanceId, ...state.activationOrder],
+        minimizedIds: state.minimizedIds,
+      }));
+      requestFocus(instanceId);
+      setStartPanelOpen(false);
+    },
+    [requestFocus]
+  );
+
+  const activateWindow = useCallback((instanceId: number) => {
+    setDesktopState((state) => {
+      if (state.activationOrder[0] === instanceId) return state;
+      if (!state.activationOrder.includes(instanceId)) return state;
+      return {
+        ...state,
+        activationOrder: [
+          instanceId,
+          ...state.activationOrder.filter((id) => id !== instanceId),
+        ],
+      };
+    });
   }, []);
 
-  const closeWindow = useCallback((instanceId: number) => {
-    pendingStartFocusRef.current = true;
-    setOpenWindows((windows) => windows.filter((w) => w.instanceId !== instanceId));
-  }, []);
+  const closeWindow = useCallback(
+    (instanceId: number) => {
+      setDesktopState((state) => ({
+        instances: state.instances.filter((w) => w.instanceId !== instanceId),
+        activationOrder: state.activationOrder.filter(
+          (id) => id !== instanceId
+        ),
+        minimizedIds: state.minimizedIds.filter((id) => id !== instanceId),
+      }));
+      // Hand off focus only when the removed window was the active one.
+      if (activeInstanceId === instanceId) {
+        const remainingVisible = desktopState.activationOrder.filter(
+          (id) => id !== instanceId && !desktopState.minimizedIds.includes(id)
+        );
+        requestFocus(remainingVisible.length > 0 ? remainingVisible[0] : "start");
+      }
+    },
+    [activeInstanceId, desktopState, requestFocus]
+  );
+
+  const minimizeWindow = useCallback(
+    (instanceId: number) => {
+      if (minimizedIds.includes(instanceId)) return;
+      setDesktopState((state) => ({
+        ...state,
+        minimizedIds: state.minimizedIds.includes(instanceId)
+          ? state.minimizedIds
+          : [...state.minimizedIds, instanceId],
+      }));
+      // Hand off focus only when the minimized window was the active one.
+      if (instanceId === activeInstanceId) {
+        const remainingVisible = desktopState.activationOrder.filter(
+          (id) => id !== instanceId && !desktopState.minimizedIds.includes(id)
+        );
+        requestFocus(remainingVisible.length > 0 ? remainingVisible[0] : "start");
+      }
+    },
+    [activeInstanceId, desktopState, minimizedIds, requestFocus]
+  );
+
+  const restoreWindow = useCallback(
+    (instanceId: number) => {
+      setDesktopState((state) => ({
+        ...state,
+        minimizedIds: state.minimizedIds.filter((id) => id !== instanceId),
+        activationOrder: [
+          instanceId,
+          ...state.activationOrder.filter((id) => id !== instanceId),
+        ],
+      }));
+      requestFocus(instanceId);
+    },
+    [requestFocus]
+  );
 
   return (
     <main className="home-root">
@@ -119,14 +240,26 @@ export default function Home() {
         <div className="demo-desktop desktop-reveal">
           <div className="desktop-wallpaper">
             <div className="desktop-workspace">
-              {openWindows.map((window) => {
-                const app = DEMO_APPS.find((a) => a.id === window.appId);
+              {desktopState.instances.map((instance) => {
+                const app = DEMO_APPS.find((a) => a.id === instance.appId);
                 if (!app) return null;
+                const isMinimized = minimizedIds.includes(instance.instanceId);
                 return (
                   <AppWindow
-                    key={window.instanceId}
+                    key={instance.instanceId}
                     title={app.title}
-                    onClose={() => closeWindow(window.instanceId)}
+                    isActive={instance.instanceId === activeInstanceId}
+                    zIndex={stackingByInstance.get(instance.instanceId) ?? 0}
+                    isMinimized={isMinimized}
+                    onActivate={() => activateWindow(instance.instanceId)}
+                    onMinimize={() => minimizeWindow(instance.instanceId)}
+                    onClose={() => closeWindow(instance.instanceId)}
+                    closeFocusToken={
+                      focusRequest !== null &&
+                      focusRequest.target === instance.instanceId
+                        ? focusRequest.token
+                        : null
+                    }
                   >
                     {app.content}
                   </AppWindow>
@@ -162,11 +295,27 @@ export default function Home() {
             >
               Start
             </button>
-            <div
-              className="taskbar-windows"
-              role="group"
-              aria-label="Open windows"
-            />
+            <div className="taskbar-windows" role="group" aria-label="Open windows">
+              {desktopState.minimizedIds.map((instanceId) => {
+                const instance = desktopState.instances.find(
+                  (w) => w.instanceId === instanceId
+                );
+                const app = instance
+                  ? DEMO_APPS.find((a) => a.id === instance.appId)
+                  : undefined;
+                if (!app) return null;
+                return (
+                  <button
+                    key={instanceId}
+                    type="button"
+                    className="taskbar-restore-button"
+                    onClick={() => restoreWindow(instanceId)}
+                  >
+                    Restore {app.title}
+                  </button>
+                );
+              })}
+            </div>
             <span className="taskbar-account">{DEMO_ACCOUNT_NAME}</span>
             <div className="taskbar-tray">System tray</div>
           </nav>

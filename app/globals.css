@@ -187,6 +187,8 @@ body {
   font-weight: 600;
   color: #ffffff;
   min-height: 1.5rem;
+  /* Decorative status banner: never intercept clicks meant for windows. */
+  pointer-events: none;
 }
 
 /* Shared full-height blue screen for the account and welcome states, so the
@@ -258,10 +260,13 @@ body {
 }
 
 /* Desktop workspace (TASK-176): wrapping window layout that scrolls
-   vertically above the taskbar; windows stack in one column when narrow. */
+   vertically above the taskbar; windows stack in one column when narrow.
+   The workspace is an isolated stacking context so raised window z-index
+   values never paint above the Start menu or taskbar. */
 .desktop-workspace {
   flex: 1;
   min-height: 0;
+  isolation: isolate;
   overflow-y: auto;
   display: flex;
   flex-wrap: wrap;
@@ -378,10 +383,36 @@ body {
 }
 
 /* Taskbar regions (TASK-175): keep Start, Open windows, and System tray in
-   one row without page overflow, including at 320 CSS pixels. */
+   one row without page overflow, including at 320 CSS pixels. Restore buttons
+   scroll horizontally within the region's allocated width. */
 .taskbar-windows {
   flex: 1 1 0;
   min-width: 0;
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+}
+
+.taskbar-restore-button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #0a246a;
+  background: #7fffd4;
+  border: 2px solid #ffffff;
+  border-radius: 0.375rem;
+  cursor: pointer;
+}
+
+.taskbar-restore-button:hover {
+  background: #ffffff;
+}
+
+.taskbar-restore-button:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
 }
 
 .taskbar-start,
@@ -408,8 +439,10 @@ body {
 }
 
 /* Shared application window frame (TASK-176). Non-modal section labelled by
-   its title heading; title and Close stay reachable on narrow screens. */
+   its title heading; title and controls stay reachable on narrow screens.
+   The frame is positioned so activation rank can drive stacking z-index. */
 .app-window {
+  position: relative;
   display: flex;
   flex-direction: column;
   background: #ffffff;
@@ -424,12 +457,26 @@ body {
 
 .app-window-titlebar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
   padding: 0.5rem 0.75rem;
   background: #0a246a;
   border-bottom: 2px solid #7fffd4;
+}
+
+/* Only the active window keeps the blue title bar; inactive windows use a
+   muted slate so the active window reads as distinct at a glance. */
+.app-window-inactive .app-window-titlebar {
+  background: #475569;
+  border-bottom-color: #94a3b8;
+}
+
+/* Minimized instances stay mounted but leave layout, keyboard navigation,
+   and the accessibility tree; display:none overrides the frame's flex. */
+.app-window-minimized {
+  display: none;
 }
 
 .app-window-title {
@@ -457,6 +504,33 @@ body {
 }
 
 .app-window-close:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.app-window-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.app-window-minimize {
+  flex: 0 0 auto;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: #64748b;
+  border: 2px solid #ffffff;
+  border-radius: 0.375rem;
+  cursor: pointer;
+}
+
+.app-window-minimize:hover {
+  background: #475569;
+}
+
+.app-window-minimize:focus-visible {
   outline: 3px solid #ffffff;
   outline-offset: 2px;
 }
