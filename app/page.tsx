@@ -69,14 +69,20 @@ export default function Home() {
             <button
               type="button"
               ref={startButtonRef}
-              className="start-button"
+              className="start-button taskbar-start"
               aria-expanded={startPanelOpen}
               aria-controls="start-panel"
               onClick={() => setStartPanelOpen((open) => !open)}
             >
               Start
             </button>
+            <div
+              className="taskbar-windows"
+              role="group"
+              aria-label="Open windows"
+            />
             <span className="taskbar-account">{DEMO_ACCOUNT_NAME}</span>
+            <div className="taskbar-tray">System tray</div>
           </nav>
         </div>
       )}

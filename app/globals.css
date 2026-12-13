@@ -117,20 +117,38 @@ body {
   color: #000000;
 }
 
+.desktop-shell {
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
 .desktop {
-  min-height: 100vh;
+  min-height: 0;
+  overflow: auto;
   background: #008080;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 12px;
   padding: 16px;
   box-sizing: border-box;
   font-family: "Courier New", Courier, monospace;
 }
 
+/* Safe vertical centering: content stays reachable at short heights. */
+.desktop > :first-child {
+  margin-top: auto;
+}
+
+.desktop > :last-child {
+  margin-bottom: auto;
+}
+
 .desktop-heading {
+  max-width: 100%;
+  box-sizing: border-box;
   background: #c0c0c0;
   border: 4px outset #ffffff;
   box-shadow: 4px 4px 0 #000000;
@@ -300,4 +318,34 @@ body {
 .start-panel-account {
   color: #ffffff;
   font-weight: 600;
+}
+
+/* Taskbar regions (TASK-175): keep Start, Open windows, and System tray in
+   one row without page overflow, including at 320 CSS pixels. */
+.taskbar-windows {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.taskbar-start,
+.taskbar-account,
+.taskbar-tray {
+  white-space: nowrap;
+}
+
+@media (max-width: 360px) {
+  .demo-taskbar {
+    gap: 0.375rem;
+    padding: 0.5rem 0.375rem;
+  }
+
+  .start-button {
+    padding: 0.4rem 0.5rem;
+    font-size: 0.875rem;
+  }
+
+  .taskbar-account,
+  .taskbar-tray {
+    font-size: 0.75rem;
+  }
 }
