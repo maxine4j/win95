@@ -52,22 +52,22 @@ const EMPTY_DESKTOP_STATE: DesktopWindowState = {
 
 const DEMO_APPS: DemoApp[] = [
   {
-    id: "about",
-    title: "About",
+    id: "notepad",
+    title: "Notepad",
     content: (
       <p>
-        This is a demo desktop with a retro blue and teal theme. It shows how a
-        simple windowed shell can launch small built-in apps.
+        Notepad is a simple text editor. This placeholder document is not
+        editable yet; text editing is coming in a later update.
       </p>
     ),
   },
   {
-    id: "help",
-    title: "Help",
+    id: "internet-explorer",
+    title: "Internet Explorer",
     content: (
       <p>
-        Open an app by choosing it in the Start menu. Each launch opens its own
-        window. Close a window with its Close button; other windows stay open.
+        Internet Explorer brings the web to this demo desktop. Browsing is not
+        available yet; navigation is coming in a later update.
       </p>
     ),
   },
@@ -82,6 +82,7 @@ export default function Home() {
   const signedInRef = useRef(false);
   const signInTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const startButtonRef = useRef<HTMLButtonElement>(null);
+  const startPanelRef = useRef<HTMLDivElement>(null);
   const nextInstanceIdRef = useRef(0);
   const focusTokenRef = useRef(0);
 
@@ -108,6 +109,34 @@ export default function Home() {
       startButtonRef.current?.focus();
     }
   }, [phase]);
+
+  // While the Start panel is open, focus its first app button and dismiss it
+  // on an outside click (without canceling the event or moving focus) or on
+  // Escape (returning focus to Start). Listeners are removed on close/unmount.
+  useEffect(() => {
+    if (!startPanelOpen) return;
+    startPanelRef.current
+      ?.querySelector<HTMLButtonElement>(".start-panel-app-button")
+      ?.focus();
+    const handleDocumentClick = (event: MouseEvent) => {
+      const target = event.target as Node | null;
+      if (!target) return;
+      if (startPanelRef.current?.contains(target)) return;
+      if (startButtonRef.current?.contains(target)) return;
+      setStartPanelOpen(false);
+    };
+    const handleDocumentKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setStartPanelOpen(false);
+      startButtonRef.current?.focus();
+    };
+    document.addEventListener("click", handleDocumentClick, true);
+    document.addEventListener("keydown", handleDocumentKeyDown);
+    return () => {
+      document.removeEventListener("click", handleDocumentClick, true);
+      document.removeEventListener("keydown", handleDocumentKeyDown);
+    };
+  }, [startPanelOpen]);
 
   // Record a keyboard focus request for a post-render handoff.
   const requestFocus = useCallback((target: FocusRequest["target"]) => {
@@ -311,7 +340,11 @@ export default function Home() {
               </p>
             </DesktopWindow>
             {startPanelOpen && (
-              <div id="start-panel" className="start-panel">
+              <div
+                id="start-panel"
+                className="start-panel"
+                ref={startPanelRef}
+              >
                 <p className="start-panel-account">{DEMO_ACCOUNT_NAME}</p>
                 <div className="start-panel-apps" role="group" aria-label="Apps">
                   {DEMO_APPS.map((app) => (
@@ -334,7 +367,7 @@ export default function Home() {
               ref={startButtonRef}
               className="start-button taskbar-start"
               aria-expanded={startPanelOpen}
-              aria-controls="start-panel"
+              aria-controls={startPanelOpen ? "start-panel" : undefined}
               onClick={() => setStartPanelOpen((open) => !open)}
             >
               Start

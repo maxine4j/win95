@@ -356,6 +356,9 @@ body {
   z-index: 5;
   left: 0.75rem;
   bottom: 0;
+  box-sizing: border-box;
+  /* Stay inside the wallpaper width so the app buttons can wrap. */
+  max-width: calc(100% - 1.5rem);
   padding: 1rem 1.5rem;
   background: #10878f;
   border: 2px solid #7fffd4;
@@ -438,6 +441,12 @@ body {
   .demo-taskbar {
     gap: 0.375rem;
     padding: 0.5rem 0.375rem;
+  }
+
+  /* Align the panel's left edge with the taskbar's narrower padding. */
+  .start-panel {
+    left: 0.375rem;
+    max-width: calc(100% - 0.75rem);
   }
 
   .start-button {
