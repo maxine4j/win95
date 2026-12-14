@@ -20,6 +20,8 @@ interface DemoApp {
 interface OpenWindow {
   instanceId: number;
   appId: string;
+  /** Whether this instance is displayed maximized in the workspace. */
+  isMaximized: boolean;
 }
 
 /** One state model for every open window: launch order, activation
@@ -140,7 +142,7 @@ export default function Home() {
       nextInstanceIdRef.current += 1;
       const instanceId = nextInstanceIdRef.current;
       setDesktopState((state) => ({
-        instances: [...state.instances, { instanceId, appId }],
+        instances: [...state.instances, { instanceId, appId, isMaximized: false }],
         activationOrder: [instanceId, ...state.activationOrder],
         minimizedIds: state.minimizedIds,
       }));
@@ -162,6 +164,19 @@ export default function Home() {
         ],
       };
     });
+  }, []);
+
+  // Toggle an existing visible instance's maximized mode without touching
+  // activation order, minimization, or focus.
+  const toggleMaximizeWindow = useCallback((instanceId: number) => {
+    setDesktopState((state) => ({
+      ...state,
+      instances: state.instances.map((window) =>
+        window.instanceId === instanceId && !state.minimizedIds.includes(instanceId)
+          ? { ...window, isMaximized: !window.isMaximized }
+          : window
+      ),
+    }));
   }, []);
 
   const closeWindow = useCallback(
@@ -222,7 +237,7 @@ export default function Home() {
   return (
     <main className="home-root">
       <div className="status-region" role="status" aria-live="polite">
-        {phase === "accountSelection" ? "" : "Welcome…"}
+        {phase === "signingIn" ? "Welcome…" : ""}
       </div>
       {phase !== "desktop" ? (
         <div className="sign-in-screen">
@@ -242,31 +257,37 @@ export default function Home() {
         <div className="demo-desktop desktop-reveal">
           <div className="desktop-wallpaper">
             <div className="desktop-workspace">
-              {desktopState.instances.map((instance) => {
-                const app = DEMO_APPS.find((a) => a.id === instance.appId);
-                if (!app) return null;
-                const isMinimized = minimizedIds.includes(instance.instanceId);
-                return (
-                  <AppWindow
-                    key={instance.instanceId}
-                    title={app.title}
-                    isActive={instance.instanceId === activeInstanceId}
-                    zIndex={stackingByInstance.get(instance.instanceId) ?? 0}
-                    isMinimized={isMinimized}
-                    onActivate={() => activateWindow(instance.instanceId)}
-                    onMinimize={() => minimizeWindow(instance.instanceId)}
-                    onClose={() => closeWindow(instance.instanceId)}
-                    closeFocusToken={
-                      focusRequest !== null &&
-                      focusRequest.target === instance.instanceId
-                        ? focusRequest.token
-                        : null
-                    }
-                  >
-                    {app.content}
-                  </AppWindow>
-                );
-              })}
+              <div className="desktop-workspace-layout">
+                {desktopState.instances.map((instance) => {
+                  const app = DEMO_APPS.find((a) => a.id === instance.appId);
+                  if (!app) return null;
+                  const isMinimized = minimizedIds.includes(instance.instanceId);
+                  return (
+                    <AppWindow
+                      key={instance.instanceId}
+                      title={app.title}
+                      isActive={instance.instanceId === activeInstanceId}
+                      zIndex={stackingByInstance.get(instance.instanceId) ?? 0}
+                      isMinimized={isMinimized}
+                      onActivate={() => activateWindow(instance.instanceId)}
+                      onMinimize={() => minimizeWindow(instance.instanceId)}
+                      isMaximized={instance.isMaximized}
+                      onToggleMaximize={() =>
+                        toggleMaximizeWindow(instance.instanceId)
+                      }
+                      onClose={() => closeWindow(instance.instanceId)}
+                      closeFocusToken={
+                        focusRequest !== null &&
+                        focusRequest.target === instance.instanceId
+                          ? focusRequest.token
+                          : null
+                      }
+                    >
+                      {app.content}
+                    </AppWindow>
+                  );
+                })}
+              </div>
             </div>
             <DesktopWindow title="Demo window">
               <p>

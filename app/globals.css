@@ -261,14 +261,23 @@ body {
   background: linear-gradient(160deg, #0a246a 0%, #10878f 100%);
 }
 
-/* Desktop workspace (TASK-176): wrapping window layout that scrolls
-   vertically above the taskbar; windows stack in one column when narrow.
-   The workspace is an isolated stacking context so raised window z-index
-   values never paint above the Start menu or taskbar. */
+/* Desktop workspace (TASK-179): positioned, isolated outer container that
+   forms the containing block for maximized frames. It stays unscrolled and
+   unpositioned-inner so a maximized frame fills the workspace above the
+   taskbar, and its isolation keeps raised window z-index values from
+   painting above the Start menu or taskbar. */
 .desktop-workspace {
   flex: 1;
   min-height: 0;
+  position: relative;
   isolation: isolate;
+}
+
+/* Inner layout scroller: padding, vertical scrolling, and flex wrapping
+   live here. It and the window slots stay statically positioned so they
+   never become the containing block for a maximized frame. */
+.desktop-workspace-layout {
+  height: 100%;
   overflow-y: auto;
   display: flex;
   flex-wrap: wrap;
@@ -278,13 +287,15 @@ body {
   box-sizing: border-box;
 }
 
-.desktop-workspace > .app-window {
+/* Unpositioned flex slot reserving each window's normal footprint. */
+.app-window-slot {
   flex: 1 1 18rem;
   max-width: 32rem;
+  min-width: 0;
 }
 
 @media (max-width: 480px) {
-  .desktop-workspace > .app-window {
+  .app-window-slot {
     flex: 1 1 100%;
     max-width: 100%;
   }
@@ -476,9 +487,25 @@ body {
 }
 
 /* Minimized instances stay mounted but leave layout, keyboard navigation,
-   and the accessibility tree; display:none overrides the frame's flex. */
+   and the accessibility tree; the whole slot (with any reserved
+   maximized height) is hidden, including the frame inside it. */
 .app-window-minimized {
   display: none;
+}
+
+/* Maximized frame (TASK-179): fills the outer workspace edge to edge via
+   inset: 0 against the positioned .desktop-workspace, ignoring the slot's
+   normal width limits; its content scrolls below the title bar. */
+.app-window-maximized {
+  position: absolute;
+  inset: 0;
+  max-width: none;
+}
+
+.app-window-maximized .app-window-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .app-window-title {
