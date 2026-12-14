@@ -248,16 +248,24 @@ export default function Home() {
     [activeInstanceId, desktopState, minimizedIds, requestFocus]
   );
 
-  const restoreWindow = useCallback(
+  // Selecting a taskbar button activates its instance: raises and focuses it
+  // when visible, or restores it when minimized. Unknown instance IDs are
+  // ignored so stale selections cannot create state entries.
+  const selectTaskbarWindow = useCallback(
     (instanceId: number) => {
-      setDesktopState((state) => ({
-        ...state,
-        minimizedIds: state.minimizedIds.filter((id) => id !== instanceId),
-        activationOrder: [
-          instanceId,
-          ...state.activationOrder.filter((id) => id !== instanceId),
-        ],
-      }));
+      setDesktopState((state) => {
+        if (!state.instances.some((w) => w.instanceId === instanceId)) {
+          return state;
+        }
+        return {
+          ...state,
+          minimizedIds: state.minimizedIds.filter((id) => id !== instanceId),
+          activationOrder: [
+            instanceId,
+            ...state.activationOrder.filter((id) => id !== instanceId),
+          ],
+        };
+      });
       requestFocus(instanceId);
     },
     [requestFocus]
@@ -373,22 +381,19 @@ export default function Home() {
               Start
             </button>
             <div className="taskbar-windows" role="group" aria-label="Open windows">
-              {desktopState.minimizedIds.map((instanceId) => {
-                const instance = desktopState.instances.find(
-                  (w) => w.instanceId === instanceId
-                );
-                const app = instance
-                  ? DEMO_APPS.find((a) => a.id === instance.appId)
-                  : undefined;
+              {desktopState.instances.map((instance) => {
+                const app = DEMO_APPS.find((a) => a.id === instance.appId);
                 if (!app) return null;
+                const isActive = instance.instanceId === activeInstanceId;
                 return (
                   <button
-                    key={instanceId}
+                    key={instance.instanceId}
                     type="button"
-                    className="taskbar-restore-button"
-                    onClick={() => restoreWindow(instanceId)}
+                    className="taskbar-window-button"
+                    aria-current={isActive ? "true" : undefined}
+                    onClick={() => selectTaskbarWindow(instance.instanceId)}
                   >
-                    Restore {app.title}
+                    {app.title}
                   </button>
                 );
               })}

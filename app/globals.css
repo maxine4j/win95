@@ -399,7 +399,7 @@ body {
 }
 
 /* Taskbar regions (TASK-175): keep Start, Open windows, and System tray in
-   one row without page overflow, including at 320 CSS pixels. Restore buttons
+   one row without page overflow, including at 320 CSS pixels. Window buttons
    scroll horizontally within the region's allocated width. */
 .taskbar-windows {
   flex: 1 1 0;
@@ -407,9 +407,12 @@ body {
   display: flex;
   gap: 0.5rem;
   overflow-x: auto;
+  /* Inner breathing room keeps the focus-visible outline legible when a
+     button sits at either edge of the scrolling strip. */
+  padding: 0.375rem 0.5rem;
 }
 
-.taskbar-restore-button {
+.taskbar-window-button {
   flex: 0 0 auto;
   white-space: nowrap;
   padding: 0.3rem 0.75rem;
@@ -422,13 +425,26 @@ body {
   cursor: pointer;
 }
 
-.taskbar-restore-button:hover {
+.taskbar-window-button:hover {
   background: #ffffff;
 }
 
-.taskbar-restore-button:focus-visible {
+.taskbar-window-button:focus-visible {
   outline: 3px solid #ffffff;
   outline-offset: 2px;
+}
+
+/* The button for the active window is marked with aria-current="true". */
+.taskbar-window-button[aria-current="true"] {
+  color: #ffffff;
+  background: #0a246a;
+  box-shadow: inset 0 0 0 2px #7fffd4;
+}
+
+/* Keep the current fill distinct on hover; the inset ring marks it
+   regardless of the hover state, separate from the focus outline. */
+.taskbar-window-button[aria-current="true"]:hover {
+  background: #0a246a;
 }
 
 .taskbar-start,
