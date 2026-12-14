@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import AppWindow from "./app-window";
 
+import DesktopWindow from "./desktop-window";
+
 const SIGN_IN_DELAY_MS = 850;
 const DEMO_ACCOUNT_NAME = "Demo account";
 
@@ -266,24 +268,45 @@ export default function Home() {
                 );
               })}
             </div>
-          </div>
-          {startPanelOpen && (
-            <div id="start-panel" className="start-panel">
-              <p className="start-panel-account">{DEMO_ACCOUNT_NAME}</p>
-              <div className="start-panel-apps" role="group" aria-label="Apps">
-                {DEMO_APPS.map((app) => (
-                  <button
-                    key={app.id}
-                    type="button"
-                    className="start-panel-app-button"
-                    onClick={() => launchApp(app.id)}
-                  >
-                    {app.title}
-                  </button>
-                ))}
+            <DesktopWindow title="Demo window">
+              <p>
+                Signed in as {DEMO_ACCOUNT_NAME}. Drag this window by the title
+                bar to move it across the desktop area, and resize it from the
+                bottom-right corner.
+              </p>
+              <p>
+                Text wraps to the window width, and the content pane scrolls when
+                the window is smaller than the text, even at the minimum size of
+                240 × 160.
+              </p>
+              <p>
+                The window always stays inside the desktop area above the
+                taskbar. Dragging toward any edge stops at the boundary while
+                keeping the title bar and corner grip reachable.
+              </p>
+              <p>
+                The Start button in the taskbar opens a panel anchored to the
+                bottom of the desktop area, stacked above any window.
+              </p>
+            </DesktopWindow>
+            {startPanelOpen && (
+              <div id="start-panel" className="start-panel">
+                <p className="start-panel-account">{DEMO_ACCOUNT_NAME}</p>
+                <div className="start-panel-apps" role="group" aria-label="Apps">
+                  {DEMO_APPS.map((app) => (
+                    <button
+                      key={app.id}
+                      type="button"
+                      className="start-panel-app-button"
+                      onClick={() => launchApp(app.id)}
+                    >
+                      {app.title}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
           <nav className="demo-taskbar" aria-label="Taskbar">
             <button
               type="button"

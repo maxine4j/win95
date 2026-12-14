@@ -254,6 +254,8 @@ body {
 .desktop-wallpaper {
   flex: 1;
   min-height: 0;
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   background: linear-gradient(160deg, #0a246a 0%, #10878f 100%);
@@ -339,10 +341,10 @@ body {
 }
 
 .start-panel {
-  position: fixed;
+  position: absolute;
   z-index: 5;
   left: 0.75rem;
-  bottom: 3.5rem;
+  bottom: 0;
   padding: 1rem 1.5rem;
   background: #10878f;
   border: 2px solid #7fffd4;
@@ -539,4 +541,70 @@ body {
   padding: 1rem;
   color: #171717;
   overflow-wrap: anywhere;
+}
+
+/* Desktop window (TASK-177): absolutely positioned inside the measured
+   wallpaper workspace, with a drag title bar, scrollable content pane,
+   and a visible bottom-right resize grip. */
+.desktop-window {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  background: #c0c0c0;
+  border: 4px outset #ffffff;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
+  font-family: "Courier New", Courier, monospace;
+  color: #000000;
+  overflow: hidden;
+}
+
+.desktop-window-titlebar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0.25rem 0.5rem;
+  box-sizing: border-box;
+  background: linear-gradient(90deg, #0a246a 0%, #10878f 100%);
+  color: #ffffff;
+  font-weight: 700;
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.desktop-window-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  box-sizing: border-box;
+  background: #ffffff;
+  padding: 0.75rem;
+  padding-right: 1.5rem;
+  padding-bottom: 1.5rem;
+}
+
+.desktop-window-resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 24px;
+  height: 24px;
+  cursor: nwse-resize;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  background: repeating-linear-gradient(
+    135deg,
+    #ffffff 0,
+    #ffffff 2px,
+    #808080 2px,
+    #808080 4px
+  );
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
 }
