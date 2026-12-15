@@ -1,7 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ReactNode } from "react";
+import Image from "next/image";
+import type {
+  MouseEvent as ReactMouseEvent,
+  ReactNode,
+} from "react";
 import AppWindow from "./app-window";
 
 import DesktopWindow from "./desktop-window";
@@ -14,6 +18,8 @@ type SignInPhase = "accountSelection" | "signingIn" | "desktop";
 interface DemoApp {
   id: string;
   title: string;
+  /** Public path of the desktop shortcut icon; decorative only. */
+  icon: string;
   content: ReactNode;
 }
 
@@ -54,6 +60,7 @@ const DEMO_APPS: DemoApp[] = [
   {
     id: "notepad",
     title: "Notepad",
+    icon: "/file.svg",
     content: (
       <p>
         Notepad is a simple text editor. This placeholder document is not
@@ -64,6 +71,7 @@ const DEMO_APPS: DemoApp[] = [
   {
     id: "internet-explorer",
     title: "Internet Explorer",
+    icon: "/globe.svg",
     content: (
       <p>
         Internet Explorer brings the web to this demo desktop. Browsing is not
@@ -76,6 +84,9 @@ const DEMO_APPS: DemoApp[] = [
 export default function Home() {
   const [phase, setPhase] = useState<SignInPhase>("accountSelection");
   const [startPanelOpen, setStartPanelOpen] = useState(false);
+  const [selectedShortcutAppId, setSelectedShortcutAppId] = useState<
+    string | null
+  >(null);
   const [desktopState, setDesktopState] =
     useState<DesktopWindowState>(EMPTY_DESKTOP_STATE);
   const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null);
@@ -271,6 +282,38 @@ export default function Home() {
     [requestFocus]
   );
 
+  // A pointer click only selects the shortcut. A zero-detail click — native
+  // keyboard or assistive activation — also launches, so Enter or Space
+  // opens the app once through the same shared launch path.
+  const handleShortcutClick = useCallback(
+    (appId: string, clickDetail: number) => {
+      setSelectedShortcutAppId(appId);
+      if (clickDetail === 0) {
+        launchApp(appId);
+      }
+    },
+    [launchApp]
+  );
+
+  // Blank desktop surfaces clear the shortcut selection: the wallpaper,
+  // workspace, layout scroller, and empty window slots. Shortcut buttons,
+  // window frames, the demo window, and the Start panel keep it.
+  const handleDesktopSurfaceClick = useCallback(
+    (event: ReactMouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (!target) return;
+      if (
+        target.classList.contains("desktop-wallpaper") ||
+        target.classList.contains("desktop-workspace") ||
+        target.classList.contains("desktop-workspace-layout") ||
+        target.classList.contains("app-window-slot")
+      ) {
+        setSelectedShortcutAppId(null);
+      }
+    },
+    []
+  );
+
   return (
     <main className="home-root">
       <div className="status-region" role="status" aria-live="polite">
@@ -292,7 +335,10 @@ export default function Home() {
         </div>
       ) : (
         <div className="demo-desktop desktop-reveal">
-          <div className="desktop-wallpaper">
+          <div
+            className="desktop-wallpaper"
+            onClick={handleDesktopSurfaceClick}
+          >
             <div className="desktop-workspace">
               <div className="desktop-workspace-layout">
                 {desktopState.instances.map((instance) => {
@@ -324,6 +370,34 @@ export default function Home() {
                     </AppWindow>
                   );
                 })}
+              </div>
+              <div
+                className="desktop-shortcuts"
+                role="group"
+                aria-label="Desktop shortcuts"
+              >
+                {DEMO_APPS.map((app) => (
+                  <button
+                    key={app.id}
+                    type="button"
+                    className="desktop-shortcut"
+                    aria-pressed={selectedShortcutAppId === app.id}
+                    onClick={(event) =>
+                      handleShortcutClick(app.id, event.nativeEvent.detail)
+                    }
+                    onDoubleClick={() => launchApp(app.id)}
+                  >
+                    <Image
+                      src={app.icon}
+                      alt=""
+                      width={32}
+                      height={32}
+                      unoptimized
+                      className="desktop-shortcut-icon"
+                    />
+                    <span className="desktop-shortcut-label">{app.title}</span>
+                  </button>
+                ))}
               </div>
             </div>
             <DesktopWindow title="Demo window">
