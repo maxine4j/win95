@@ -9,6 +9,7 @@ import type {
 import AppWindow from "./app-window";
 import DesktopContextMenu from "./desktop-context-menu";
 import type { DesktopContextMenuDismissReason } from "./desktop-context-menu";
+import InternetExplorer from "./internet-explorer";
 import Notepad from "./notepad";
 
 import DesktopWindow from "./desktop-window";
@@ -95,12 +96,7 @@ const DEMO_APPS: DemoApp[] = [
     id: "internet-explorer",
     title: "Internet Explorer",
     icon: "/globe.svg",
-    content: (
-      <p>
-        Internet Explorer brings the web to this demo desktop. Browsing is not
-        available yet; navigation is coming in a later update.
-      </p>
-    ),
+    content: <InternetExplorer />,
   },
 ];
 
