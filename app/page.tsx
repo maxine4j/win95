@@ -9,6 +9,7 @@ import type {
 import AppWindow from "./app-window";
 
 import DesktopWindow from "./desktop-window";
+import TaskbarTray from "./taskbar-tray";
 
 const SIGN_IN_DELAY_MS = 850;
 const DEMO_ACCOUNT_NAME = "Demo account";
@@ -473,7 +474,7 @@ export default function Home() {
               })}
             </div>
             <span className="taskbar-account">{DEMO_ACCOUNT_NAME}</span>
-            <div className="taskbar-tray">System tray</div>
+            <TaskbarTray />
           </nav>
         </div>
       )}
