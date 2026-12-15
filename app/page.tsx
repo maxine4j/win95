@@ -7,6 +7,8 @@ import type {
   ReactNode,
 } from "react";
 import AppWindow from "./app-window";
+import DesktopContextMenu from "./desktop-context-menu";
+import type { DesktopContextMenuDismissReason } from "./desktop-context-menu";
 import Notepad from "./notepad";
 
 import DesktopWindow from "./desktop-window";
@@ -42,6 +44,30 @@ interface DesktopWindowState {
   activationOrder: number[];
   /** instanceIds of minimized windows; they stay mounted but hidden. */
   minimizedIds: number[];
+}
+
+/** One open context menu: the desktop variant targets blank space and the
+ *  shortcut variant carries the right-clicked app ID. */
+interface DesktopContextMenuState {
+  variant: "desktop" | "shortcut";
+  /** Pointer position in viewport coordinates where the popup appears. */
+  position: { x: number; y: number };
+  /** App ID of the right-clicked shortcut; null for the desktop variant. */
+  appId: string | null;
+}
+
+/** Blank desktop surfaces that clear the shortcut selection and open the
+ *  desktop context menu: the wallpaper, workspace, layout scroller, and
+ *  empty window slots. Shortcut buttons, window frames, the demo window,
+ *  and the Start panel are excluded. */
+function isBlankDesktopSurface(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return (
+    target.classList.contains("desktop-wallpaper") ||
+    target.classList.contains("desktop-workspace") ||
+    target.classList.contains("desktop-workspace-layout") ||
+    target.classList.contains("app-window-slot")
+  );
 }
 
 /** A post-render keyboard focus request recorded when windows change. */
@@ -86,11 +112,16 @@ export default function Home() {
   >(null);
   const [desktopState, setDesktopState] =
     useState<DesktopWindowState>(EMPTY_DESKTOP_STATE);
+  const [contextMenu, setContextMenu] = useState<DesktopContextMenuState | null>(
+    null
+  );
   const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null);
   const signedInRef = useRef(false);
   const signInTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const startButtonRef = useRef<HTMLButtonElement>(null);
   const startPanelRef = useRef<HTMLDivElement>(null);
+  /** Element to focus when a context menu closes via Escape or its action. */
+  const contextMenuFocusTargetRef = useRef<HTMLElement | null>(null);
   const nextInstanceIdRef = useRef(0);
   const focusTokenRef = useRef(0);
 
@@ -295,20 +326,104 @@ export default function Home() {
   // Blank desktop surfaces clear the shortcut selection: the wallpaper,
   // workspace, layout scroller, and empty window slots. Shortcut buttons,
   // window frames, the demo window, and the Start panel keep it.
-  const handleDesktopSurfaceClick = useCallback(
-    (event: ReactMouseEvent) => {
-      const target = event.target as HTMLElement | null;
-      if (!target) return;
-      if (
-        target.classList.contains("desktop-wallpaper") ||
-        target.classList.contains("desktop-workspace") ||
-        target.classList.contains("desktop-workspace-layout") ||
-        target.classList.contains("app-window-slot")
-      ) {
-        setSelectedShortcutAppId(null);
-      }
+  const handleDesktopSurfaceClick = useCallback((event: ReactMouseEvent) => {
+    if (!isBlankDesktopSurface(event.target)) return;
+    setSelectedShortcutAppId(null);
+  }, []);
+
+  // A supported right-click replaces any open menu and closes the Start panel
+  // so only one popup handles Escape. The focus target for a later Escape or
+  // the menu action is recorded now: the invoking shortcut, or the control
+  // that held focus before the menu opened, for blank desktop space.
+  const openContextMenu = useCallback(
+    (
+      state: DesktopContextMenuState,
+      focusTarget: HTMLElement | null
+    ) => {
+      contextMenuFocusTargetRef.current = focusTarget;
+      setStartPanelOpen(false);
+      setContextMenu(state);
     },
     []
+  );
+
+  // Escape hands focus back to the invoking shortcut or the previously focused
+  // desktop control, falling back to Start when that control is gone or
+  // belonged to the closed Start panel.
+  const restoreContextMenuFocus = useCallback(() => {
+    const target = contextMenuFocusTargetRef.current;
+    contextMenuFocusTargetRef.current = null;
+    if (
+      target !== null &&
+      target.isConnected &&
+      !startPanelRef.current?.contains(target)
+    ) {
+      target.focus();
+      return;
+    }
+    startButtonRef.current?.focus();
+  }, []);
+
+  // An outside click is not canceled, so the clicked control still receives it
+  // and keeps focus; the recorded focus target is simply dropped.
+  const handleContextMenuDismiss = useCallback(
+    (reason: DesktopContextMenuDismissReason) => {
+      if (reason === "escape") {
+        restoreContextMenuFocus();
+      } else {
+        contextMenuFocusTargetRef.current = null;
+      }
+      setContextMenu(null);
+    },
+    [restoreContextMenuFocus]
+  );
+
+  // Refresh clears the shortcut selection and restores focus; Open leaves focus
+  // to the window the existing launch path focuses.
+  const handleContextMenuAction = useCallback(() => {
+    if (contextMenu === null) return;
+    const { variant, appId } = contextMenu;
+    setContextMenu(null);
+    if (variant === "desktop") {
+      setSelectedShortcutAppId(null);
+      restoreContextMenuFocus();
+      return;
+    }
+    contextMenuFocusTargetRef.current = null;
+    if (appId !== null) launchApp(appId);
+  }, [contextMenu, launchApp, restoreContextMenuFocus]);
+
+  const handleDesktopSurfaceContextMenu = useCallback(
+    (event: ReactMouseEvent) => {
+      if (!isBlankDesktopSurface(event.target)) return;
+      event.preventDefault();
+      const active = document.activeElement;
+      openContextMenu(
+        {
+          variant: "desktop",
+          position: { x: event.clientX, y: event.clientY },
+          appId: null,
+        },
+        active instanceof HTMLElement && active !== document.body ? active : null
+      );
+    },
+    [openContextMenu]
+  );
+
+  const handleShortcutContextMenu = useCallback(
+    (appId: string, event: ReactMouseEvent<HTMLButtonElement>) => {
+      event.preventDefault();
+      event.stopPropagation();
+      openContextMenu(
+        {
+          variant: "shortcut",
+          position: { x: event.clientX, y: event.clientY },
+          appId,
+        },
+        event.currentTarget
+      );
+    },
+    [openContextMenu]
   );
 
   return (
@@ -335,6 +450,7 @@ export default function Home() {
           <div
             className="desktop-wallpaper"
             onClick={handleDesktopSurfaceClick}
+            onContextMenu={handleDesktopSurfaceContextMenu}
           >
             <div className="desktop-workspace">
               <div className="desktop-workspace-layout">
@@ -383,6 +499,9 @@ export default function Home() {
                       handleShortcutClick(app.id, event.nativeEvent.detail)
                     }
                     onDoubleClick={() => launchApp(app.id)}
+                    onContextMenu={(event) =>
+                      handleShortcutContextMenu(app.id, event)
+                    }
                   >
                     <Image
                       src={app.icon}
@@ -438,6 +557,16 @@ export default function Home() {
                   ))}
                 </div>
               </div>
+            )}
+            {contextMenu !== null && (
+              <DesktopContextMenu
+                position={contextMenu.position}
+                actionLabel={
+                  contextMenu.variant === "desktop" ? "Refresh" : "Open"
+                }
+                onAction={handleContextMenuAction}
+                onDismiss={handleContextMenuDismiss}
+              />
             )}
           </div>
           <nav className="demo-taskbar" aria-label="Taskbar">

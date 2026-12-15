@@ -861,3 +861,44 @@ body {
   outline: 3px solid #0a246a;
   outline-offset: 2px;
 }
+
+/* Context menu popup (TASK-183): fixed-positioned sibling of the wallpaper
+   and taskbar inside .demo-desktop, stacked above the workspace and the
+   taskbar. The component clamps its left/top so the border box fits the
+   viewport; the max sizes keep the popup itself viewport-sized and the
+   overflow scrolls if the action label is longer than the viewport. */
+.desktop-context-menu {
+  position: fixed;
+  z-index: 50;
+  box-sizing: border-box;
+  max-width: 100%;
+  max-height: 100%;
+  overflow: auto;
+  padding: 0.375rem;
+  background: #10878f;
+  border: 2px solid #7fffd4;
+  border-radius: 0.5rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.desktop-context-menu-action {
+  display: block;
+  width: 100%;
+  padding: 0.4rem 1.25rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #0a246a;
+  background: #7fffd4;
+  border: 2px solid #ffffff;
+  border-radius: 0.375rem;
+  cursor: pointer;
+}
+
+.desktop-context-menu-action:hover {
+  background: #ffffff;
+}
+
+.desktop-context-menu-action:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+}
