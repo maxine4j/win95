@@ -18,6 +18,17 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
+## Desktop flow tests
+
+Install Playwright's Chromium browser once, then run the desktop tests.
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
+
+Playwright starts a local Next.js server on `127.0.0.1:3100` and opens `/` in a fresh browser context for each test. The tests cover demo sign-in, both app launchers, window and taskbar behavior, and context-menu dismissal.
+
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
 ## Learn More

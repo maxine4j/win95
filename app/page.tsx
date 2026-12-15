@@ -511,28 +511,28 @@ export default function Home() {
                   </button>
                 ))}
               </div>
+              <DesktopWindow title="Demo window">
+                <p>
+                  Signed in as {DEMO_ACCOUNT_NAME}. Drag this window by the title
+                  bar to move it across the desktop area, and resize it from the
+                  bottom-right corner.
+                </p>
+                <p>
+                  Text wraps to the window width, and the content pane scrolls when
+                  the window is smaller than the text, even at the minimum size of
+                  240 × 160.
+                </p>
+                <p>
+                  The window always stays inside the desktop area above the
+                  taskbar. Dragging toward any edge stops at the boundary while
+                  keeping the title bar and corner grip reachable.
+                </p>
+                <p>
+                  The Start button in the taskbar opens a panel anchored to the
+                  bottom of the desktop area, stacked above any window.
+                </p>
+              </DesktopWindow>
             </div>
-            <DesktopWindow title="Demo window">
-              <p>
-                Signed in as {DEMO_ACCOUNT_NAME}. Drag this window by the title
-                bar to move it across the desktop area, and resize it from the
-                bottom-right corner.
-              </p>
-              <p>
-                Text wraps to the window width, and the content pane scrolls when
-                the window is smaller than the text, even at the minimum size of
-                240 × 160.
-              </p>
-              <p>
-                The window always stays inside the desktop area above the
-                taskbar. Dragging toward any edge stops at the boundary while
-                keeping the title bar and corner grip reachable.
-              </p>
-              <p>
-                The Start button in the taskbar opens a panel anchored to the
-                bottom of the desktop area, stacked above any window.
-              </p>
-            </DesktopWindow>
             {startPanelOpen && (
               <div
                 id="start-panel"
