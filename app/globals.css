@@ -1,247 +1,130 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  color-scheme: light;
+  --desktop: #008080;
+  --face: #c0c0c0;
+  --face-hover: #d4d4d4;
+  --highlight: #fff;
+  --light: #dfdfdf;
+  --shadow: #808080;
+  --dark: #242424;
+  --ink: #141414;
+  --paper: #fff;
+  --selection: #000080;
+  --inactive-title: #626262;
+  --bevel-raised: inset 1px 1px var(--highlight), inset -1px -1px var(--dark),
+    inset 2px 2px var(--light), inset -2px -2px var(--shadow);
+  --bevel-sunken: inset 1px 1px var(--shadow), inset -1px -1px var(--highlight),
+    inset 2px 2px var(--dark), inset -2px -2px var(--light);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--desktop);
+  color: var(--ink);
+  font: 0.875rem/1.35 Tahoma, "MS Sans Serif", Geneva, Arial, sans-serif;
 }
 
-/* Retro login / desktop styles (TASK-173) */
-.welcome-screen {
-  min-height: 100vh;
-  background: #0000aa;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  box-sizing: border-box;
-  font-family: "Courier New", Courier, monospace;
+::selection {
+  color: var(--highlight);
+  background: var(--selection);
 }
 
-.welcome-panel {
-  background: #c0c0c0;
-  border: 4px outset #ffffff;
-  box-shadow: 4px 4px 0 #000000;
-  padding: 24px;
-  max-width: 360px;
-  width: 100%;
-  text-align: center;
-  box-sizing: border-box;
+:where(button, textarea):focus-visible {
+  outline: 1px dotted currentColor;
+  outline-offset: -4px;
 }
 
-.welcome-title {
-  color: #0000aa;
-  font-size: 28px;
-  margin: 0 0 20px;
-  letter-spacing: 2px;
+.retro-frame,
+.retro-button {
+  background: var(--face);
+  box-shadow: var(--bevel-raised);
 }
 
-.account-tile {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  background: #c0c0c0;
-  border: 4px outset #ffffff;
-  padding: 16px 24px;
-  font-family: inherit;
-  font-size: 18px;
-  font-weight: bold;
-  color: #000000;
+.retro-button {
+  min-height: 28px;
+  padding: 4px 10px;
+  color: var(--ink);
   cursor: pointer;
-  box-sizing: border-box;
-  max-width: 100%;
 }
 
-.account-tile:hover {
-  background: #d4d4d4;
+.retro-button:hover:where(:enabled) {
+  background: var(--face-hover);
 }
 
-.account-tile:focus-visible {
-  outline: 3px solid #ff0000;
-  outline-offset: 2px;
+.retro-button:active:enabled,
+.retro-button[aria-expanded="true"],
+.retro-button[aria-current="true"] {
+  background: var(--light);
+  box-shadow: var(--bevel-sunken);
 }
 
-.account-tile:active {
-  border-style: inset;
+.retro-button:disabled {
+  color: #505050;
+  box-shadow: var(--bevel-sunken);
+  cursor: default;
 }
 
-.account-icon {
-  position: relative;
-  width: 48px;
-  height: 48px;
+.retro-titlebar {
+  padding: 4px 6px;
+  background: var(--selection);
+  color: var(--highlight);
+  font-weight: 700;
 }
 
-.account-icon-head {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: #0000aa;
+.retro-inset {
+  box-shadow: var(--bevel-sunken);
 }
 
-.account-icon-shoulders {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 44px;
-  height: 22px;
-  border-radius: 22px 22px 0 0;
-  background: #0000aa;
-}
-
-.account-name {
-  color: #000000;
-}
-
-.desktop-shell {
-  height: 100vh;
-  height: 100dvh;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-}
-
-.desktop {
-  min-height: 0;
-  overflow: auto;
-  background: #008080;
+.retro-menu-item {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 12px;
-  padding: 16px;
-  box-sizing: border-box;
-  font-family: "Courier New", Courier, monospace;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 10px;
+  text-align: left;
+  cursor: pointer;
 }
 
-/* Safe vertical centering: content stays reachable at short heights. */
-.desktop > :first-child {
-  margin-top: auto;
+.retro-menu-item:is(:hover, :focus) {
+  background: var(--selection);
+  color: var(--highlight);
 }
 
-.desktop > :last-child {
-  margin-bottom: auto;
+.retro-menu-item:active {
+  box-shadow: var(--bevel-sunken);
 }
 
-.desktop-heading {
-  max-width: 100%;
-  box-sizing: border-box;
-  background: #c0c0c0;
-  border: 4px outset #ffffff;
-  box-shadow: 4px 4px 0 #000000;
-  padding: 16px 48px;
-  margin: 0;
-  font-size: 24px;
-  letter-spacing: 2px;
-  color: #000000;
-}
-
-.desktop-heading:focus {
-  outline: 3px solid #ff0000;
-  outline-offset: 2px;
-}
-
-.desktop-note {
-  color: #ffffff;
-  font-size: 16px;
-  margin: 0;
-}
-
-/* Sign-in flow surfaces: classic blue and teal with a raised taskbar. */
-.home-root {
-  min-height: 100vh;
-  background: #0a246a;
-}
-
-.status-region {
-  position: fixed;
-  z-index: 10;
-  top: 1rem;
-  left: 0;
-  right: 0;
-  text-align: center;
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: #ffffff;
-  min-height: 1.5rem;
-  /* Decorative status banner: never intercept clicks meant for windows. */
-  pointer-events: none;
-}
-
-/* Shared full-height blue screen for the account and welcome states, so the
-   account control stays in place while the status changes. */
 .sign-in-screen {
   min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background: #0a246a;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 16px;
 }
 
 .account-selection {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.5rem;
-  padding: 2.5rem 3rem;
-  background: #10878f;
-  border-radius: 0.75rem;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  width: min(100%, 340px);
+  padding: 3px;
 }
 
-.account-selection-title {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: #ffffff;
+.account-selection-body {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px 16px 12px;
 }
 
 .demo-account-button {
-  padding: 0.75rem 2rem;
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: #0a246a;
-  background: #7fffd4;
-  border: 2px solid #ffffff;
-  border-radius: 0.5rem;
-  cursor: pointer;
+  width: min(100%, 180px);
+  min-height: 36px;
+  font-weight: 700;
 }
 
-.demo-account-button:hover:not(:disabled) {
-  background: #ffffff;
-}
-
-.demo-account-button:focus-visible {
-  outline: 3px solid #7fffd4;
-  outline-offset: 2px;
-}
-
-.demo-account-button:disabled {
-  opacity: 0.6;
-  cursor: default;
+.status-region {
+  min-height: 1.35em;
+  text-align: center;
 }
 
 .demo-desktop {
@@ -258,51 +141,36 @@ body {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(160deg, #0a246a 0%, #10878f 100%);
+  background: var(--desktop);
 }
 
-/* Desktop workspace (TASK-179): positioned, isolated outer container that
-   forms the containing block for maximized frames. It stays unscrolled and
-   unpositioned-inner so a maximized frame fills the workspace above the
-   taskbar, and its isolation keeps raised window z-index values from
-   painting above the Start menu or taskbar. */
+/* The outer workspace contains maximized windows and isolates their stacking.
+   The inner workspace scrolls normal windows clear of the shortcuts. */
 .desktop-workspace {
   flex: 1;
   min-height: 0;
   position: relative;
   isolation: isolate;
-  /* Height of each desktop shortcut button; the layout scroller reserves
-     the same amount below its content so windows can scroll clear. */
-  --desktop-shortcut-height: 5.5rem;
+  --desktop-shortcut-height: 5rem;
 }
 
-/* Inner layout scroller: padding, vertical scrolling, and flex wrapping
-   live here. It and the window slots stay statically positioned so they
-   never become the containing block for a maximized frame. */
 .desktop-workspace-layout {
   height: 100%;
-  overflow-y: auto;
+  overflow: auto;
   display: flex;
   flex-wrap: wrap;
   align-content: flex-start;
-  gap: 1rem;
-  padding: 1rem;
-  /* Reserve room for the bottom-right shortcut row (TASK-182) so normal
-     windows can scroll clear of it. */
-  padding-bottom: calc(1rem + var(--desktop-shortcut-height) + 1rem);
-  box-sizing: border-box;
+  gap: 12px;
+  padding: 12px;
+  padding-bottom: calc(24px + var(--desktop-shortcut-height));
 }
 
-/* Desktop shortcuts (TASK-182): bottom-right row anchored to the isolated
-   workspace. Only the buttons intercept pointer input; the row itself is
-   transparent to clicks so its gaps behave like blank wallpaper. Stack
-   level 0 keeps open app frames (z-index 1 and up) painting above it. */
 .desktop-shortcuts {
   position: absolute;
-  right: 1rem;
-  bottom: 1rem;
+  right: 12px;
+  bottom: 12px;
   display: flex;
-  gap: 0.75rem;
+  gap: 8px;
   z-index: 0;
   pointer-events: none;
 }
@@ -312,55 +180,43 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 0.25rem;
-  width: 5.5rem;
+  justify-content: flex-start;
+  gap: 4px;
+  width: 6rem;
   height: var(--desktop-shortcut-height);
-  padding: 0.25rem;
-  box-sizing: border-box;
-  color: #ffffff;
-  background: transparent;
-  border: 2px solid transparent;
-  border-radius: 0.375rem;
-  font: inherit;
-  font-size: 0.875rem;
-  font-weight: 700;
+  padding: 4px;
+  color: var(--highlight);
   text-align: center;
   cursor: pointer;
 }
 
-.desktop-shortcut:hover {
-  background: rgba(255, 255, 255, 0.14);
-}
-
 .desktop-shortcut-icon {
-  width: 2rem;
-  height: 2rem;
-  /* The source icons are dark gray; a light chip keeps them legible on
-     the wallpaper in both the selected and unselected states. */
-  padding: 0.25rem;
-  box-sizing: content-box;
-  background: #ffffff;
-  border-radius: 0.25rem;
+  width: 32px;
+  height: 32px;
+  padding: 4px;
+  background: var(--light);
+  box-shadow: var(--bevel-raised);
 }
 
 .desktop-shortcut-label {
+  max-width: 100%;
+  padding: 0 3px;
   overflow-wrap: anywhere;
 }
 
-/* Selection uses aria-pressed: a filled panel with an aqua ring, distinct
-   from the white focus outline used for keyboard focus. */
-.desktop-shortcut[aria-pressed="true"] {
-  background: rgba(10, 36, 106, 0.85);
-  border-color: #7fffd4;
+.desktop-shortcut:hover .desktop-shortcut-label {
+  background: #005b5b;
 }
 
-.desktop-shortcut:focus-visible {
-  outline: 3px solid #ffffff;
-  outline-offset: 2px;
+.desktop-shortcut[aria-pressed="true"] .desktop-shortcut-label,
+.desktop-shortcut:active .desktop-shortcut-label {
+  background: var(--selection);
 }
 
-/* Unpositioned flex slot reserving each window's normal footprint. */
+.desktop-shortcut:active .desktop-shortcut-icon {
+  box-shadow: var(--bevel-sunken);
+}
+
 .app-window-slot {
   flex: 1 1 18rem;
   max-width: 32rem;
@@ -369,536 +225,342 @@ body {
 
 @media (max-width: 480px) {
   .app-window-slot {
-    flex: 1 1 100%;
+    flex-basis: 100%;
     max-width: 100%;
   }
 }
 
-@keyframes desktop-reveal {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-.desktop-reveal {
-  animation: desktop-reveal 150ms ease-out;
-}
-
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: no-preference) {
   .desktop-reveal {
-    animation: none;
+    animation: desktop-reveal 150ms ease-out;
+  }
+
+  @keyframes desktop-reveal {
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
 }
 
 .demo-taskbar {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.625rem 0.75rem;
-  background: #0a246a;
-  border-top: 2px solid #7fffd4;
-  box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.45);
+  gap: 6px;
+  padding: 4px 6px;
+  background: var(--face);
+  border-top: 2px solid var(--highlight);
 }
 
-.start-button {
-  padding: 0.4rem 1.25rem;
-  font-size: 1rem;
+.start-button,
+.taskbar-window-button {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.taskbar-window-button[aria-current="true"] {
+  background: repeating-conic-gradient(var(--face) 0% 25%, var(--light) 0% 50%) 0 0 / 4px 4px;
+}
+
+.start-button,
+.taskbar-window-button {
   font-weight: 700;
-  color: #0a246a;
-  background: #7fffd4;
-  border: 2px solid #ffffff;
-  border-radius: 0.375rem;
-  cursor: pointer;
 }
 
-.start-button:focus-visible {
-  outline: 3px solid #ffffff;
-  outline-offset: 2px;
+.start-mark {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border: 1px solid var(--dark);
+  background:
+    linear-gradient(90deg, #b63224 50%, #307d25 50%) top / 100% 50% no-repeat,
+    linear-gradient(90deg, #254aa5 50%, #f4ca46 50%) bottom / 100% 50% no-repeat;
+}
+
+.taskbar-windows {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
 }
 
 .taskbar-account {
-  color: #ffffff;
-  font-weight: 600;
+  padding: 0 4px;
+  white-space: nowrap;
+}
+
+.taskbar-tray {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  min-height: 28px;
+  padding: 4px 8px;
+}
+
+.taskbar-tray-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.taskbar-tray-signal {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 1px;
+  height: 12px;
+}
+
+.taskbar-tray-signal span {
+  width: 2px;
+  background: currentColor;
+}
+
+.taskbar-tray-signal span:nth-child(1) { height: 33%; }
+.taskbar-tray-signal span:nth-child(2) { height: 56%; }
+.taskbar-tray-signal span:nth-child(3) { height: 78%; }
+.taskbar-tray-signal span:nth-child(4) { height: 100%; }
+
+.taskbar-tray-battery {
+  position: relative;
+  width: 16px;
+  height: 9px;
+  border: 1px solid currentColor;
+}
+
+.taskbar-tray-battery::before,
+.taskbar-tray-battery::after {
+  content: "";
+  position: absolute;
+  background: currentColor;
+}
+
+.taskbar-tray-battery::before {
+  inset: 1px 4px 1px 1px;
+}
+
+.taskbar-tray-battery::after {
+  top: 2px;
+  left: 100%;
+  width: 2px;
+  height: 3px;
+}
+
+.taskbar-tray-clock {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 480px) {
+  .taskbar-account {
+    display: none;
+  }
 }
 
 .start-panel {
   position: absolute;
   z-index: 5;
-  left: 0.75rem;
+  left: 6px;
   bottom: 0;
-  box-sizing: border-box;
-  /* Stay inside the wallpaper width so the app buttons can wrap. */
-  max-width: calc(100% - 1.5rem);
-  padding: 1rem 1.5rem;
-  background: #10878f;
-  border: 2px solid #7fffd4;
-  border-radius: 0.5rem;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  width: min(15rem, calc(100% - 12px));
+  max-height: 100%;
+  overflow: auto;
+  padding: 3px;
 }
 
-.start-panel-account {
-  color: #ffffff;
-  font-weight: 600;
+.desktop-context-menu {
+  position: fixed;
+  z-index: 50;
+  min-width: min(8rem, 100%);
+  max-width: 100%;
+  max-height: 100%;
+  overflow: auto;
+  padding: 3px;
 }
 
-.start-panel-apps {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
-}
-
-.start-panel-app-button {
-  padding: 0.4rem 1rem;
-  font-size: 0.9375rem;
-  font-weight: 700;
-  color: #0a246a;
-  background: #7fffd4;
-  border: 2px solid #ffffff;
-  border-radius: 0.375rem;
-  cursor: pointer;
-}
-
-.start-panel-app-button:hover {
-  background: #ffffff;
-}
-
-.start-panel-app-button:focus-visible {
-  outline: 3px solid #ffffff;
-  outline-offset: 2px;
-}
-
-/* Taskbar regions (TASK-175): keep Start, Open windows, and System tray in
-   one row without page overflow, including at 320 CSS pixels. Window buttons
-   scroll horizontally within the region's allocated width. */
-.taskbar-windows {
-  flex: 1 1 0;
-  min-width: 0;
-  display: flex;
-  gap: 0.5rem;
-  overflow-x: auto;
-  /* Inner breathing room keeps the focus-visible outline legible when a
-     button sits at either edge of the scrolling strip. */
-  padding: 0.375rem 0.5rem;
-}
-
-.taskbar-window-button {
-  flex: 0 0 auto;
-  white-space: nowrap;
-  padding: 0.3rem 0.75rem;
-  font-size: 0.875rem;
-  font-weight: 700;
-  color: #0a246a;
-  background: #7fffd4;
-  border: 2px solid #ffffff;
-  border-radius: 0.375rem;
-  cursor: pointer;
-}
-
-.taskbar-window-button:hover {
-  background: #ffffff;
-}
-
-.taskbar-window-button:focus-visible {
-  outline: 3px solid #ffffff;
-  outline-offset: 2px;
-}
-
-/* The button for the active window is marked with aria-current="true". */
-.taskbar-window-button[aria-current="true"] {
-  color: #ffffff;
-  background: #0a246a;
-  box-shadow: inset 0 0 0 2px #7fffd4;
-}
-
-/* Keep the current fill distinct on hover; the inset ring marks it
-   regardless of the hover state, separate from the focus outline. */
-.taskbar-window-button[aria-current="true"]:hover {
-  background: #0a246a;
-}
-
-.taskbar-start,
-.taskbar-account,
-.taskbar-tray {
-  white-space: nowrap;
-}
-
-/* System tray (TASK-184): decorative signal and battery icons plus a local
-   clock. The tray is the taskbar's last child and never shrinks, so .taskbar-windows
-   absorbs width changes and scrolls its overflowing window buttons. */
-.taskbar-tray {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  flex: 0 0 auto;
-  color: #ffffff;
-}
-
-.taskbar-tray-icons {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 0.375rem;
-}
-
-/* Signal bars: four white columns of ascending height. */
-.taskbar-tray-signal {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 1px;
-  height: 0.75rem;
-}
-
-.taskbar-tray-signal span {
-  width: 2px;
-  background: #ffffff;
-}
-
-.taskbar-tray-signal span:nth-child(1) {
-  height: 33%;
-}
-
-.taskbar-tray-signal span:nth-child(2) {
-  height: 56%;
-}
-
-.taskbar-tray-signal span:nth-child(3) {
-  height: 78%;
-}
-
-.taskbar-tray-signal span:nth-child(4) {
-  height: 100%;
-}
-
-/* Battery: an outlined body with a filled level and a terminal nub. */
-.taskbar-tray-battery {
-  position: relative;
-  box-sizing: border-box;
-  width: 1.125rem;
-  height: 0.625rem;
-  border: 1px solid #ffffff;
-  border-radius: 1px;
-}
-
-.taskbar-tray-battery::before {
-  content: "";
-  position: absolute;
-  top: 1px;
-  left: 1px;
-  bottom: 1px;
-  width: calc(70% - 2px);
-  background: #ffffff;
-}
-
-.taskbar-tray-battery::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 100%;
-  width: 2px;
-  height: 0.375rem;
-  background: #ffffff;
-  transform: translateY(-50%);
-}
-
-/* Tabular figures keep the clock from jittering as digits change. */
-.taskbar-tray-clock {
-  white-space: nowrap;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-
-@media (max-width: 360px) {
-  .demo-taskbar {
-    gap: 0.375rem;
-    padding: 0.5rem 0.375rem;
-  }
-
-  /* Align the panel's left edge with the taskbar's narrower padding. */
-  .start-panel {
-    left: 0.375rem;
-    max-width: calc(100% - 0.75rem);
-  }
-
-  .start-button {
-    padding: 0.4rem 0.5rem;
-    font-size: 0.875rem;
-  }
-
-  .taskbar-account,
-  .taskbar-tray {
-    font-size: 0.75rem;
-  }
-
-  /* Tighten tray spacing and shrink the icons so the clock, both icons, and
-     the last window button still fit at 320 CSS pixels. */
-  .taskbar-tray {
-    gap: 0.25rem;
-  }
-
-  .taskbar-tray-icons {
-    gap: 0.25rem;
-  }
-
-  .taskbar-tray-signal {
-    height: 0.625rem;
-  }
-
-  .taskbar-tray-battery {
-    width: 1rem;
-    height: 0.5625rem;
-  }
-}
-
-/* Shared application window frame (TASK-176). Non-modal section labelled by
-   its title heading; title and controls stay reachable on narrow screens.
-   The frame is positioned so activation rank can drive stacking z-index. */
-.app-window {
-  position: relative;
+.app-window,
+.desktop-window {
   display: flex;
   flex-direction: column;
-  background: #ffffff;
-  border: 2px solid #10878f;
-  border-radius: 0.5rem;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-  box-sizing: border-box;
-  max-width: 100%;
-  min-width: 0;
+  padding: 3px;
   overflow: hidden;
 }
 
-.app-window-titlebar {
+.app-window {
+  position: relative;
+  min-width: 0;
+}
+
+.app-window-titlebar,
+.desktop-window-titlebar {
   display: flex;
-  flex-wrap: wrap;
+  flex: 0 0 auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.5rem 0.75rem;
-  background: #0a246a;
-  border-bottom: 2px solid #7fffd4;
+  gap: 6px;
+  min-height: 32px;
 }
 
-/* Only the active window keeps the blue title bar; inactive windows use a
-   muted slate so the active window reads as distinct at a glance. */
-.app-window-inactive .app-window-titlebar {
-  background: #475569;
-  border-bottom-color: #94a3b8;
-}
-
-/* Minimized instances stay mounted but leave layout, keyboard navigation,
-   and the accessibility tree; the whole slot (with any reserved
-   maximized height) is hidden, including the frame inside it. */
-.app-window-minimized {
-  display: none;
-}
-
-/* Maximized frame (TASK-179): fills the outer workspace edge to edge via
-   inset: 0 against the positioned .desktop-workspace, ignoring the slot's
-   normal width limits; its content scrolls below the title bar. */
-.app-window-maximized {
-  position: absolute;
-  inset: 0;
-  max-width: none;
-}
-
-.app-window-maximized .app-window-content {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
+.app-window-inactive .app-window-titlebar,
+.desktop-window-inactive .desktop-window-titlebar {
+  background: var(--inactive-title);
 }
 
 .app-window-title {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
-  color: #ffffff;
+  flex: 1;
+  min-width: 0;
   overflow-wrap: anywhere;
-}
-
-.app-window-close {
-  flex: 0 0 auto;
-  padding: 0.3rem 0.75rem;
-  font-size: 0.875rem;
-  font-weight: 700;
-  color: #0a246a;
-  background: #7fffd4;
-  border: 2px solid #ffffff;
-  border-radius: 0.375rem;
-  cursor: pointer;
-}
-
-.app-window-close:hover {
-  background: #ffffff;
-}
-
-.app-window-close:focus-visible {
-  outline: 3px solid #ffffff;
-  outline-offset: 2px;
 }
 
 .app-window-controls {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.app-window-minimize {
   flex: 0 0 auto;
-  padding: 0.3rem 0.75rem;
-  font-size: 0.875rem;
-  font-weight: 700;
-  color: #ffffff;
-  background: #64748b;
-  border: 2px solid #ffffff;
-  border-radius: 0.375rem;
-  cursor: pointer;
+  gap: 2px;
 }
 
-.app-window-minimize:hover {
-  background: #475569;
+.app-window-controls .retro-button {
+  display: grid;
+  place-items: center;
+  width: 23px;
+  min-height: 23px;
+  padding: 0;
 }
 
-.app-window-minimize:focus-visible {
-  outline: 3px solid #ffffff;
-  outline-offset: 2px;
+.window-control-icon {
+  position: relative;
+  display: block;
+  width: 10px;
+  height: 10px;
+}
+
+.window-control-minimize::before {
+  content: "";
+  position: absolute;
+  inset: auto 3px 1px 0;
+  border-bottom: 2px solid currentColor;
+}
+
+.window-control-maximize,
+.window-control-restore::before,
+.window-control-restore::after {
+  border: 1px solid currentColor;
+  border-top-width: 2px;
+}
+
+.window-control-restore::before,
+.window-control-restore::after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background: var(--face);
+}
+
+.window-control-restore::before {
+  top: 0;
+  right: 0;
+}
+
+.window-control-restore::after {
+  bottom: 0;
+  left: 0;
+}
+
+.window-control-close {
+  font: 700 16px/10px Arial, sans-serif;
+}
+
+.app-window-minimized {
+  display: none;
+}
+
+.app-window-maximized {
+  position: absolute;
+  inset: 0;
 }
 
 .app-window-content {
-  padding: 1rem;
-  color: #171717;
-  overflow-wrap: anywhere;
-}
-
-/* Desktop window (TASK-177): absolutely positioned inside the measured
-   wallpaper workspace, with a drag title bar, scrollable content pane,
-   and a visible bottom-right resize grip. */
-.desktop-window {
-  position: absolute;
   display: flex;
   flex-direction: column;
-  box-sizing: border-box;
-  background: #c0c0c0;
-  border: 4px outset #ffffff;
-  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
-  font-family: "Courier New", Courier, monospace;
-  color: #000000;
-  overflow: hidden;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding-top: 3px;
+}
+
+.desktop-window {
+  position: absolute;
 }
 
 .desktop-window-titlebar {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  min-height: 2rem;
-  padding: 0.25rem 0.5rem;
-  box-sizing: border-box;
-  background: linear-gradient(90deg, #0a246a 0%, #10878f 100%);
-  color: #ffffff;
-  font-weight: 700;
   cursor: move;
   touch-action: none;
   user-select: none;
-  -webkit-user-select: none;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
 .desktop-window-content {
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
-  box-sizing: border-box;
-  background: #ffffff;
-  padding: 0.75rem;
-  padding-right: 1.5rem;
-  padding-bottom: 1.5rem;
+  margin-top: 3px;
+  padding: 10px 20px 16px 10px;
+  background: var(--paper);
+}
+
+.desktop-window-content p + p {
+  margin-top: 0.65em;
 }
 
 .desktop-window-resize {
   position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 24px;
-  height: 24px;
+  right: 3px;
+  bottom: 3px;
+  width: 20px;
+  height: 20px;
   cursor: nwse-resize;
   touch-action: none;
   user-select: none;
-  -webkit-user-select: none;
   background: repeating-linear-gradient(
     135deg,
-    #ffffff 0,
-    #ffffff 2px,
-    #808080 2px,
-    #808080 4px
+    var(--face) 0 2px,
+    var(--highlight) 2px 3px,
+    var(--shadow) 3px 4px
   );
   clip-path: polygon(100% 0, 100% 100%, 0 100%);
 }
 
-/* Notepad editor (TASK-185): fills the window content pane, uses monospace
-   text, scrolls its own overflow, and disables manual resizing. Keyboard
-   focus gets the same high-contrast outline as the window controls. */
 .notepad-editor {
   display: block;
-  box-sizing: border-box;
+  flex: 1 1 auto;
   width: 100%;
-  min-height: 0;
-  padding: 0.5rem;
-  font-family: "Courier New", Courier, monospace;
-  font-size: 1rem;
-  line-height: 1.4;
-  color: #000000;
-  background: #ffffff;
-  border: 2px inset #ffffff;
+  min-height: 4rem;
+  padding: 8px;
+  font: 0.875rem/1.45 "Courier New", Courier, monospace;
+  background: var(--paper);
   resize: none;
-  overflow-y: auto;
-  overflow-wrap: break-word;
 }
 
-.notepad-editor:focus-visible {
-  outline: 3px solid #0a246a;
-  outline-offset: 2px;
-}
+@media (forced-colors: active) {
+  .retro-frame,
+  .retro-button,
+  .retro-inset {
+    border: 1px solid CanvasText;
+  }
 
-/* Context menu popup (TASK-183): fixed-positioned sibling of the wallpaper
-   and taskbar inside .demo-desktop, stacked above the workspace and the
-   taskbar. The component clamps its left/top so the border box fits the
-   viewport; the max sizes keep the popup itself viewport-sized and the
-   overflow scrolls if the action label is longer than the viewport. */
-.desktop-context-menu {
-  position: fixed;
-  z-index: 50;
-  box-sizing: border-box;
-  max-width: 100%;
-  max-height: 100%;
-  overflow: auto;
-  padding: 0.375rem;
-  background: #10878f;
-  border: 2px solid #7fffd4;
-  border-radius: 0.5rem;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-}
+  .retro-titlebar,
+  .retro-menu-item:focus,
+  .desktop-shortcut[aria-pressed="true"] .desktop-shortcut-label,
+  .retro-button[aria-expanded="true"],
+  .retro-button[aria-current="true"] {
+    forced-color-adjust: none;
+    color: HighlightText;
+    background: Highlight;
+  }
 
-.desktop-context-menu-action {
-  display: block;
-  width: 100%;
-  padding: 0.4rem 1.25rem;
-  font-size: 0.9375rem;
-  font-weight: 700;
-  color: #0a246a;
-  background: #7fffd4;
-  border: 2px solid #ffffff;
-  border-radius: 0.375rem;
-  cursor: pointer;
-}
-
-.desktop-context-menu-action:hover {
-  background: #ffffff;
-}
-
-.desktop-context-menu-action:focus-visible {
-  outline: 3px solid #ffffff;
-  outline-offset: 2px;
+  .app-window-inactive .app-window-titlebar,
+  .desktop-window-inactive .desktop-window-titlebar {
+    color: CanvasText;
+    background: Canvas;
+  }
 }

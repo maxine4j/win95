@@ -86,13 +86,13 @@ export default function DesktopContextMenu({
   return (
     <div
       ref={popupRef}
-      className="desktop-context-menu"
+      className="desktop-context-menu retro-frame"
       style={{ left: position.x, top: position.y }}
     >
       <button
         type="button"
         ref={actionButtonRef}
-        className="desktop-context-menu-action"
+        className="retro-menu-item"
         onClick={onAction}
       >
         {actionLabel}

@@ -46,7 +46,7 @@ export default function TaskbarTray() {
   }, []);
 
   return (
-    <div className="taskbar-tray">
+    <div className="taskbar-tray retro-inset">
       <span className="taskbar-tray-icons" aria-hidden="true">
         <span className="taskbar-tray-signal">
           <span />

@@ -18,9 +18,9 @@ export default function InternetExplorer() {
       </div>
       <div className={styles.addressRow} aria-hidden="true">
         <span className={styles.addressLabel}>Address</span>
-        <span className={styles.addressValue}>demo://home</span>
+        <span className={`${styles.addressValue} retro-inset`}>demo://home</span>
       </div>
-      <div className={styles.homePage}>
+      <div className={`${styles.homePage} retro-inset`}>
         <h1 className={styles.homeTitle}>Welcome to the Demo Web</h1>
         <p className={styles.homeText}>
           You&#39;re viewing the home page bundled with this desktop.

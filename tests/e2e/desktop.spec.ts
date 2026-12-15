@@ -144,3 +144,58 @@ test("open and dismiss desktop and shortcut context menus", async ({ page }) => 
   await expect(menu).toHaveCount(0);
   await expect(page.getByRole("region", { name: explorer, exact: true })).toBeVisible();
 });
+
+for (const viewport of [
+  { width: 1024, height: 600 },
+  { width: 320, height: 568 },
+]) {
+  test(`retro controls stay distinct and reachable at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    const taskbar = page.getByRole("navigation", { name: "Taskbar" });
+    const start = taskbar.getByRole("button", { name: "Start", exact: true });
+    const apps = page.getByRole("group", { name: "Apps", exact: true });
+    const shortcuts = page.getByRole("group", { name: "Desktop shortcuts" });
+    const notepadShortcut = shortcuts.getByRole("button", { name: notepad, exact: true });
+
+    await notepadShortcut.click();
+    await expect(notepadShortcut).toHaveAttribute("aria-pressed", "true");
+
+    await start.focus();
+    const raisedShadow = await start.evaluate((button) => getComputedStyle(button).boxShadow);
+    await page.keyboard.down("Space");
+    await expect(start).not.toHaveCSS("box-shadow", raisedShadow);
+    await expect(start).toHaveCSS("outline-style", "dotted");
+    await page.keyboard.up("Space");
+    await expect(start).toHaveAttribute("aria-expanded", "true");
+    await expect(start).not.toHaveCSS("box-shadow", raisedShadow);
+
+    const firstApp = apps.getByRole("button", { name: notepad, exact: true });
+    await expect(firstApp).toBeFocused();
+    await expect(firstApp).toHaveCSS("outline-style", "dotted");
+    await page.keyboard.press("Enter");
+
+    await start.click();
+    await apps.getByRole("button", { name: explorer, exact: true }).click();
+    const explorerWindow = page.getByRole("region", { name: explorer, exact: true });
+    const notepadWindow = page.getByRole("region", { name: notepad, exact: true });
+    const explorerTitlebar = explorerWindow.locator(".app-window-titlebar");
+    const notepadTitlebar = notepadWindow.locator(".app-window-titlebar");
+    const activeColor = await explorerTitlebar.evaluate(
+      (titlebar) => getComputedStyle(titlebar).backgroundColor,
+    );
+    await expect(notepadTitlebar).not.toHaveCSS("background-color", activeColor);
+
+    await explorerWindow.getByRole("button", { name: `Maximize ${explorer}` }).click();
+    await explorerWindow.getByRole("button", { name: `Restore ${explorer}` }).click();
+    await page.getByRole("group", { name: "Open windows" })
+      .getByRole("button", { name: notepad, exact: true })
+      .click();
+    await expect(notepadTitlebar).toHaveCSS("background-color", activeColor);
+    await page.keyboard.press("Tab");
+    const editor = notepadWindow.getByRole("textbox", { name: "Notepad editor" });
+    await expect(editor).toBeFocused();
+    await expect(editor).toHaveCSS("outline-style", "dotted");
+    await expect(start).toBeInViewport();
+    await expect(taskbar.locator("time")).toBeInViewport();
+  });
+}

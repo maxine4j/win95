@@ -29,8 +29,6 @@ npm run test:e2e
 
 Playwright starts a local Next.js server on `127.0.0.1:3100` and opens `/` in a fresh browser context for each test. The tests cover demo sign-in, both app launchers, window and taskbar behavior, and context-menu dismissal.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

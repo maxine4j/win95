@@ -423,22 +423,24 @@ export default function Home() {
   );
 
   return (
-    <main className="home-root">
-      <div className="status-region" role="status" aria-live="polite">
-        {phase === "signingIn" ? "Welcome…" : ""}
-      </div>
+    <main>
       {phase !== "desktop" ? (
         <div className="sign-in-screen">
-          <section className="account-selection" aria-label="Account selection">
-            <h1 className="account-selection-title">Sign in</h1>
-            <button
-              type="button"
-              className="demo-account-button"
-              onClick={handleSignIn}
-              disabled={phase === "signingIn"}
-            >
-              {DEMO_ACCOUNT_NAME}
-            </button>
+          <section className="account-selection retro-frame" aria-label="Account selection">
+            <h1 className="retro-titlebar">Sign in</h1>
+            <div className="account-selection-body">
+              <button
+                type="button"
+                className="demo-account-button retro-button"
+                onClick={handleSignIn}
+                disabled={phase === "signingIn"}
+              >
+                {DEMO_ACCOUNT_NAME}
+              </button>
+              <div className="status-region" role="status">
+                {phase === "signingIn" ? "Welcome…" : ""}
+              </div>
+            </div>
           </section>
         </div>
       ) : (
@@ -511,7 +513,7 @@ export default function Home() {
                   </button>
                 ))}
               </div>
-              <DesktopWindow title="Demo window">
+              <DesktopWindow title="Demo window" isActive={activeInstanceId === null}>
                 <p>
                   Signed in as {DEMO_ACCOUNT_NAME}. Drag this window by the title
                   bar to move it across the desktop area, and resize it from the
@@ -536,18 +538,19 @@ export default function Home() {
             {startPanelOpen && (
               <div
                 id="start-panel"
-                className="start-panel"
+                className="start-panel retro-frame"
                 ref={startPanelRef}
               >
-                <p className="start-panel-account">{DEMO_ACCOUNT_NAME}</p>
+                <p className="retro-titlebar">{DEMO_ACCOUNT_NAME}</p>
                 <div className="start-panel-apps" role="group" aria-label="Apps">
                   {DEMO_APPS.map((app) => (
                     <button
                       key={app.id}
                       type="button"
-                      className="start-panel-app-button"
+                      className="start-panel-app-button retro-menu-item"
                       onClick={() => launchApp(app.id)}
                     >
+                      <Image src={app.icon} alt="" width={16} height={16} unoptimized />
                       {app.title}
                     </button>
                   ))}
@@ -569,11 +572,12 @@ export default function Home() {
             <button
               type="button"
               ref={startButtonRef}
-              className="start-button taskbar-start"
+              className="start-button retro-button"
               aria-expanded={startPanelOpen}
               aria-controls={startPanelOpen ? "start-panel" : undefined}
               onClick={() => setStartPanelOpen((open) => !open)}
             >
+              <span className="start-mark" aria-hidden="true" />
               Start
             </button>
             <div className="taskbar-windows" role="group" aria-label="Open windows">
@@ -585,10 +589,11 @@ export default function Home() {
                   <button
                     key={instance.instanceId}
                     type="button"
-                    className="taskbar-window-button"
+                    className="taskbar-window-button retro-button"
                     aria-current={isActive ? "true" : undefined}
                     onClick={() => selectTaskbarWindow(instance.instanceId)}
                   >
+                    <Image src={app.icon} alt="" width={16} height={16} unoptimized />
                     {app.title}
                   </button>
                 );

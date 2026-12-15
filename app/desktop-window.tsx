@@ -40,6 +40,7 @@ interface GestureState {
 
 export interface DesktopWindowProps {
   title: string;
+  isActive: boolean;
   children?: ReactNode;
 }
 
@@ -49,7 +50,7 @@ const clamp = (value: number, min: number, max: number) =>
 const INTERACTIVE_SELECTOR =
   'button, a, input, select, textarea, [role="button"], [contenteditable]';
 
-export default function DesktopWindow({ title, children }: DesktopWindowProps) {
+export default function DesktopWindow({ title, isActive, children }: DesktopWindowProps) {
   const rootRef = useRef<HTMLElement>(null);
   const workspaceRef = useRef<WorkspaceSize | null>(null);
   const gestureRef = useRef<GestureState | null>(null);
@@ -188,18 +189,18 @@ export default function DesktopWindow({ title, children }: DesktopWindowProps) {
   return (
     <section
       ref={rootRef}
-      className="desktop-window"
+      className={`desktop-window retro-frame${isActive ? "" : " desktop-window-inactive"}`}
       style={style}
       aria-label={title}
     >
       <header
-        className="desktop-window-titlebar"
+        className="desktop-window-titlebar retro-titlebar"
         onPointerDown={(event) => beginGesture(event, "move")}
         {...gestureProps}
       >
         <span className="desktop-window-title">{title}</span>
       </header>
-      <div className="desktop-window-content">{children}</div>
+      <div className="desktop-window-content retro-inset">{children}</div>
       <div
         className="desktop-window-resize"
         aria-hidden="true"

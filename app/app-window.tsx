@@ -74,7 +74,7 @@ export default function AppWindow({
     .join(" ");
 
   const frameClassName = [
-    "app-window",
+    "app-window retro-frame",
     isActive ? "app-window-active" : "app-window-inactive",
     isMaximized ? "app-window-maximized" : "",
   ]
@@ -94,32 +94,38 @@ export default function AppWindow({
         onClickCapture={onActivate}
         onFocusCapture={onActivate}
       >
-        <div className="app-window-titlebar">
+        <div className="app-window-titlebar retro-titlebar">
           <h2 className="app-window-title" id={headingId}>
             {title}
           </h2>
           <div className="app-window-controls">
             <button
               type="button"
-              className="app-window-minimize"
+              className="retro-button"
+              aria-label={`Minimize ${title}`}
               onClick={onMinimize}
             >
-              Minimize {title}
+              <span className="window-control-icon window-control-minimize" aria-hidden="true" />
             </button>
             <button
               type="button"
-              className="app-window-maximize"
+              className="retro-button"
+              aria-label={`${isMaximized ? "Restore" : "Maximize"} ${title}`}
               onClick={handleToggleMaximize}
             >
-              {isMaximized ? `Restore ${title}` : `Maximize ${title}`}
+              <span
+                className={`window-control-icon ${isMaximized ? "window-control-restore" : "window-control-maximize"}`}
+                aria-hidden="true"
+              />
             </button>
             <button
               type="button"
               ref={closeButtonRef}
-              className="app-window-close"
+              className="retro-button"
+              aria-label={`Close ${title}`}
               onClick={onClose}
             >
-              Close {title}
+              <span className="window-control-icon window-control-close" aria-hidden="true">×</span>
             </button>
           </div>
         </div>

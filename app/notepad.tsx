@@ -11,7 +11,7 @@ export default function Notepad() {
 
   return (
     <textarea
-      className="notepad-editor"
+      className="notepad-editor retro-inset"
       aria-label="Notepad editor"
       rows={8}
       value={draft}
