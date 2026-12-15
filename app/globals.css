@@ -836,3 +836,28 @@ body {
   );
   clip-path: polygon(100% 0, 100% 100%, 0 100%);
 }
+
+/* Notepad editor (TASK-185): fills the window content pane, uses monospace
+   text, scrolls its own overflow, and disables manual resizing. Keyboard
+   focus gets the same high-contrast outline as the window controls. */
+.notepad-editor {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 0;
+  padding: 0.5rem;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 1rem;
+  line-height: 1.4;
+  color: #000000;
+  background: #ffffff;
+  border: 2px inset #ffffff;
+  resize: none;
+  overflow-y: auto;
+  overflow-wrap: break-word;
+}
+
+.notepad-editor:focus-visible {
+  outline: 3px solid #0a246a;
+  outline-offset: 2px;
+}

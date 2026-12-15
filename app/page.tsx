@@ -7,6 +7,7 @@ import type {
   ReactNode,
 } from "react";
 import AppWindow from "./app-window";
+import Notepad from "./notepad";
 
 import DesktopWindow from "./desktop-window";
 import TaskbarTray from "./taskbar-tray";
@@ -62,12 +63,7 @@ const DEMO_APPS: DemoApp[] = [
     id: "notepad",
     title: "Notepad",
     icon: "/file.svg",
-    content: (
-      <p>
-        Notepad is a simple text editor. This placeholder document is not
-        editable yet; text editing is coming in a later update.
-      </p>
-    ),
+    content: <Notepad />,
   },
   {
     id: "internet-explorer",
